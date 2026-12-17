@@ -2,7 +2,7 @@
 
 把 shadcn-vue 官网 `/blocks` 的 **34 套 `new-york-v4` 整页 block** 原样搬进一个独立的 Vue 3 项目里，每套一个独立路由，方便在浏览器里直接看、直接点、对照源码学习整页布局。
 
-> 当前状态（2026-12-17）：**阶段 0–4 已完成**——34/34 套 block、入口墙、主题切换、依赖适配、headless 冒烟与文档均已落地；等待自然人在浏览器里做最终视觉 / 手感验收。
+> 当前状态（2026-12-17）：**阶段 0–4 已完成并获自然人确认效果良好**——34/34 套 block、入口墙、主题切换、依赖适配、headless 冒烟与文档均已落地；后续只做增量需求与笔记沉淀。
 
 ## 与另一个项目的关系
 
@@ -46,17 +46,19 @@ pnpm preview        # 预览 dist/（默认 4173 端口；被占用时 Vite 会�
 - 34 套路由：1600×1000 与 390×844 浅色共 68 项、1600 深色 34 项全部通过——无 404 / 加载失败 / 横向溢出 / 裂图 / 外部请求，0 条 `Runtime.exceptionThrown` / console error / warning。
 - 交互专项：119 项断言全部通过（products-01 分页、表单 / OTP 输入、Switch、Popover、Calendar、Dialog、17 个侧栏折叠与移动端 Sheet、Collapsible 分组等）；`dashboard-01` 专项 44 项断言全部通过（图表、分页、行选择、列隐藏、菜单、Tabs、侧栏、拖拽及顺序保持）。
 - 公共资源均 200；`document.fonts.check('16px "Geist Variable"') === true`。
-- **待自然人**：浏览器视觉、交互手感、动画流畅度验收（智能体看不到真实界面）。
+- 自然人已在浏览器中查看并反馈“效果很好”（2026-12-17）；后续改动仍以浏览器实看为准。
 
 详细适配： [docs/01-数据源与适配说明.md](./docs/01-数据源与适配说明.md)；踩坑与验证方法： [docs/02-踩坑与验证笔记.md](./docs/02-踩坑与验证笔记.md)。
 
-## 文档
+## 文档与笔记
 
-- [AGENTS.md](./AGENTS.md)：项目定位、技术栈与实际依赖、目录结构、数据源规则、阶段与验收清单。
-- [docs/README.md](./docs/README.md)：文档索引与阅读顺序。
+- [AGENTS.md](./AGENTS.md)：项目定位、当前状态、技术栈与实际依赖、目录结构、数据源规则、阶段与验收清单。
+- [docs/README.md](./docs/README.md)：项目基线文档索引与阅读顺序。
 - [docs/00-计划与清单.md](./docs/00-计划与清单.md)：34 套 block 清单、分组、阶段勾选、验收结果。
 - [docs/01-数据源与适配说明.md](./docs/01-数据源与适配说明.md)：快照与 registry 数据源、主题、实际依赖版本、逐条适配清单、已知限制。
 - [docs/02-踩坑与验证笔记.md](./docs/02-踩坑与验证笔记.md)：构建 / 类型 / 拖拽 / 分页 / 悬浮条 / Chrome headless 实测踩坑与最终验证数据。
+- [notes/README.md](./notes/README.md)：调研 / 设计 / 学习笔记索引与写法约定（与 `docs/` 分开：不直接约束实现）。
+  - [notes/2026-12-17-opencode-console-ui.md](./notes/2026-12-17-opencode-console-ui.md)：`opencode.ai/console` 是否用 shadcn、顶部导航 + 圆角内容面板的源码拆解与 shadcn-vue 复刻思路。
 
 ## 数据来源
 

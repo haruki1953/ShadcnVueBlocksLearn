@@ -11,6 +11,10 @@
 | [02-踩坑与验证笔记.md](./02-踩坑与验证笔记.md) | 2026-12-17 实施过程中的真实踩坑（registry import、快照路径、dnd-kit-vue、products 分页、悬浮条遮挡等）、Chrome headless 方法、最终验证数据与待自然人验收项 | 排查同类问题、复跑验证、了解限制时 |
 | [new-york-v4-theme-neutral.json](./new-york-v4-theme-neutral.json) | 官方 `theme-neutral` 原始快照（`cssVars.light` / `cssVars.dark`），作为 `src/style.css` 的基线 | 写主题变量 / 核对 token 时 |
 
+## 相关目录
+
+- [../notes/README.md](../notes/README.md)：调研 / 设计 / 学习笔记。和 `docs/` 分开维护——`docs/` 是项目基线（必须与实现同步），`notes/` 是外部 UI 拆解、方案比较、阅读笔记等（不直接约束实现，写法约定见 notes/README）。
+
 ## 推荐阅读顺序
 
 1. 先读根目录 `README.md` 与 `AGENTS.md`，了解定位、当前状态、技术栈与验收清单。

@@ -3,6 +3,21 @@
 > 全局 `AGENTS.md`（`~/.config/opencode/AGENTS.md`）已经覆盖：双机分工、工具链与代理、Syncthing 规则、git 权限、资源约束、语言要求。
 > **本文件只写这个项目专属的内容**：定位、技术栈与依赖策略、目录规划、数据源、适配规则、验收标准。
 
+## 0. 当前状态与交接速览（2026-12-17）
+
+- **阶段 0–4 已全部完成**并提交；自然人在 2026-12-17 反馈“效果很好”。后续只做增量需求，不要重搬或重构已有成果。
+- 现有产物：34/34 套整页 block、入口墙 `/`、预览页 `/blocks/:name`、浅深色主题与持久化、34 套代表性交互；最终验证数据见 `docs/00` §6 与 `docs/02` §7。
+- 常用入口：
+
+| 想做什么 | 先看哪里 |
+| --- | --- |
+| 本地运行 / 构建 / 类型检查 | §3；预览端口被占用时看 `docs/02` §6 |
+| 找某套 block / 核对验证结果 | `docs/00-计划与清单.md` |
+| 改 block / 重拉 registry / 查适配与已知限制 | `docs/01-数据源与适配说明.md` §4–§7 |
+| 排查构建、拖拽、分页、悬浮条、Chrome headless 问题 | `docs/02-踩坑与验证笔记.md` |
+| 记外部 UI 拆解 / 设计调研 / 学习笔记 | `notes/README.md`（新增 `YYYY-MM-DD-主题.md` 并登记） |
+| 项目外壳与路由 | `src/pages/BlocksIndexPage.vue`、`src/pages/BlockViewPage.vue`、`src/router/` |
+
 ## 1. 项目定位
 
 - **shadcn-vue 整页 Block 陈列馆**：把 shadcn-vue 官网 `/blocks` 里的 **34 套 `new-york-v4` 整页 block** 原样搬进本项目运行，每套一个独立路由，首页是按类别分组的入口墙。
@@ -67,7 +82,8 @@
 - **不要**把 `typecheck` 改成 `vue-tsc --noEmit`：solution-style `tsconfig.json` 会给出“假通过”，必须用 `vue-tsc -b`。
 - 主 chunk 超过 500 kB 的警告属预期，不要为了消警告做复杂拆包。
 - **预览进程由自然人手动开关**：不要常驻 `pnpm preview` / `pnpm dev`；智能体为冒烟临时起的服务，验证完就关掉。
-- i3 本机 Chrome 在 `C:/Program Files/Google/Chrome/Application/chrome.exe`，可用 `--headless=new --remote-debugging-port=...` + CDP 做截图 / 控制台 / 交互冒烟（不装 Playwright）。具体做法参考 `..\ShadcnVueNovaComponentAppearanceLearn\docs\04-踩坑与验证笔记.md` 第 4 节。
+- **预览端口**：4173 可能正被兄弟项目（Nova 图鉴）的预览占用，Vite 会自动换到 4174 之类的端口而不报错；智能体冒烟请显式指定一个空闲端口并加 `--strictPort`（如 `--port 4180 --strictPort`），核对页面标题后再测，结束后只按该端口查到的本进程 PID 关闭，不要误杀 4173。Vite 8 的 `vite:command-lock` 会拦住同项目双开 preview，先清掉旧进程树再启动（详见 `docs/02` §6）。
+- i3 本机 Chrome 在 `C:/Program Files/Google/Chrome/Application/chrome.exe`，可用 `--headless=new --remote-debugging-port=...` + CDP 做截图 / 控制台 / 交互冒烟（不装 Playwright）。具体做法与实测坑见 `docs/02` §6（以及 `..\ShadcnVueNovaComponentAppearanceLearn\docs\04-踩坑与验证笔记.md` 第 4 节）。
 
 ## 4. 目录规划
 
@@ -76,12 +92,15 @@ ShadcnVueBlocksLearn/
 ├── AGENTS.md
 ├── README.md
 ├── .gitignore
-├── docs/
+├── docs/                               # 项目基线文档（改实现必须同步）
 │   ├── README.md                       # 文档索引与阅读顺序
 │   ├── 00-计划与清单.md                 # 34 套 block 清单、分组、阶段、验收
 │   ├── 01-数据源与适配说明.md           # 数据源、主题、依赖、适配清单
 │   ├── 02-踩坑与验证笔记.md             # 实测踩坑、Chrome headless 方法与最终验证结果
 │   └── new-york-v4-theme-neutral.json  # 官方 theme-neutral 原始快照（基线）
+├── notes/                              # 调研 / 设计 / 学习笔记（不直接约束实现）
+│   ├── README.md                       # 笔记索引、写法约定、新增步骤
+│   └── 2026-12-17-opencode-console-ui.md  # 外部 UI 拆解示例：opencode.ai/console 布局
 ├── public/
 │   ├── favicon.svg                     # 2×2 方块图标
 │   ├── placeholder.svg                 # 登录/注册/OTP 分栏页大图占位
@@ -134,6 +153,16 @@ ShadcnVueBlocksLearn/
 - 提取时保持 `page.vue` + `components/` 原目录结构，落到 `src/blocks/<name>/`；除上述路径修正与 `docs/01` 适配清单登记的条目外，不改 block 内容。
 - 34 套清单与顺序在 `src/data/blocks.ts` 与 `docs/00-计划与清单.md` 同步维护。
 
+### 文档与笔记约定
+
+- `docs/` 是**项目基线文档**：`00`（计划与验收结果）、`01`（数据源、依赖、适配清单、已知限制）、`02`（踩坑与验证方法）；改代码 / 改行为 / 发现新坑时同步更新对应文档，事实以实测为准。
+- `notes/` 是**调研与学习笔记**：记录外部产品 UI 拆解、设计灵感、组件方案对比、阅读笔记等；不直接约束项目实现。新增规则见 `notes/README.md`：
+  - 文件名 `YYYY-MM-DD-主题.md`，一篇一个主题；在 `notes/README.md` 的清单登记；
+  - 开头写日期、来源链接、结论摘要；外部页面注明查看时的构建号 / 资源文件名；
+  - 区分实测与推测；可贴少量关键 class / 模板片段，不放第三方大段源码或大图；
+  - 如果笔记里的方案后来落地到代码，把对应结论同步回 `docs/01` / `docs/02`。
+- 目录分工不要混：`docs/` 不放随手调研，`notes/` 不放项目必须遵守的规范。
+
 ## 5. 数据源与适配规则（重点）
 
 - **组件源码**：`https://shadcn-vue.com/r/styles/new-york-v4/<name>.json`（已实测 200）。`files[].path` 形如 `registry/new-york-v4/ui/<name>/<File>.vue`，落盘到 `src/components/ui/<name>/<File>.vue`；`files[].content` 写入时**必须**把 `@/registry/new-york-v4/ui/` 改写成 `@/components/ui/`（实测涉及 18 个文件），其余保持原样（保留 `data-slot`、`group/xxx`、类名）。`chart/index.ts` 的 `@unovis/vue` 转出改为 `@/lib/vis-compat`。
@@ -150,6 +179,11 @@ ShadcnVueBlocksLearn/
 - **图标**：33 套用 `@lucide/vue`（61 个名称已核对存在于 1.91.0）；`dashboard-01` 的 36 个 `@tabler/icons-vue` 图标已全部替换为 Lucide 等价图标（未安装 Tabler），映射表见 `docs/01` §5.1。
 - **图表**：`dashboard-01` 的 `ChartAreaInteractive.vue` 已改用 `src/lib/vis-compat.ts` 轻量 SVG 兼容层（面积 + 折线 + X/Y 轴 + 悬停提示），不装 Unovis。
 - **入口页 / 预览页外壳**的改动不要写进 `src/blocks/` 内部；block 内部只做 import / 自动导入 / 依赖替换 / 已在 `docs/01` §5 登记的少量可用性修复（如 `products-01` 分页、`dashboard-01` 拖拽写回）。
+- **重新拉取 / 覆盖前必读**：以下是为了本项目可运行而做的本地修改，重拉 registry 或重新提取快照后会被覆盖，必须保留或重新应用（完整说明与差异见 `docs/01` §5）：
+  - `src/components/ui/**` 里 18 个文件的 registry import 改写；`chart/index.ts` 改为从 `@/lib/vis-compat` 转出；`src/lib/vis-compat.ts` 不要删；
+  - 提取快照时修正 `components/` 内组件的 `./components/Xxx.vue` → `./Xxx.vue`，以及 `otp-02/page.vue` 的 `~/registry/...` import 与深色图片压暗类；
+  - `dashboard-01`：`ChartAreaInteractive.vue` 的显式 Vue 导入 / Unovis 兼容层替换 / `void description` / `_` 参数；`DataTable.vue` 的显式导入、本地 `rows` + `@drag-end` 写回、首挂载 60ms 重挂载；`DragHandle.vue` 去掉未用解构；36 个 Tabler 图标已换 Lucide（映射见 `docs/01` §5.1）；
+  - `products-01/components/ProductsTable.vue` 的 10 条/页真实分页；`src/pages/BlockViewPage.vue` 的 `pb-16` + 底部居中悬浮条（避免挡住分页 / 页脚）。
 
 ## 6. 代码约定
 
@@ -187,7 +221,7 @@ ShadcnVueBlocksLearn/
 - [x] Chrome headless 冒烟：0 `Runtime.exceptionThrown` / console error / warning，0 条外部资源请求。
 - [x] `/placeholder.svg`、`/avatars/shadcn.jpg` 存在且无裂图；Geist 字体生效。
 - [x] `docs/00`、`docs/01`、`docs/02` 与实际一致；适配清单逐条可查。
-- [ ] 自然人浏览器截图验收（智能体看不到界面，布局 / 颜色 / 动画问题主动要截图，不凭空猜）——**待自然人完成**。
+- [x] 自然人浏览器截图验收（智能体看不到界面，布局 / 颜色 / 动画问题主动要截图，不凭空猜）——2026-12-17 自然人反馈“效果很好”；后续新增改动仍按此条主动请自然人验收。
 
 ## 10. 明确不做
 
