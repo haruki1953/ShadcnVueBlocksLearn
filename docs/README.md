@@ -6,16 +6,17 @@
 
 | 文件 | 内容 | 什么时候看 |
 | --- | --- | --- |
-| [00-计划与清单.md](./00-计划与清单.md) | 34 套 `new-york-v4` 整页 block 的分组清单（文件数、组件、依赖）、实施阶段与验收标准 | 开始动手前、每完成一套勾进度时 |
-| [01-数据源与适配说明.md](./01-数据源与适配说明.md) | 本地快照与 registry 数据源（已实测的接口）、new-york-v4 主题变量来源、27 个 UI 组件清单、依赖策略、适配清单、Chrome headless 验证方法 | 拉组件 / 搬 block / 遇到适配问题时 |
-| [new-york-v4-theme-neutral.json](./new-york-v4-theme-neutral.json) | 官方 `theme-neutral` 原始快照（`cssVars.light` / `cssVars.dark`），作为 `src/style.css` 的基线 | 写主题变量时对照 |
+| [00-计划与清单.md](./00-计划与清单.md) | 34 套 `new-york-v4` 整页 block 的分组清单（文件数、组件、依赖）、实施阶段勾选、验收标准与实施结果 | 开始动手前、核对清单与验收结果时 |
+| [01-数据源与适配说明.md](./01-数据源与适配说明.md) | 本地快照与 registry 数据源（已实测的接口）、new-york-v4 主题变量来源、27 个 UI 组件清单、实际依赖版本、逐条适配清单、已知限制、已知坑速查 | 拉组件 / 搬 block / 遇到适配问题时 |
+| [02-踩坑与验证笔记.md](./02-踩坑与验证笔记.md) | 2026-12-17 实施过程中的真实踩坑（registry import、快照路径、dnd-kit-vue、products 分页、悬浮条遮挡等）、Chrome headless 方法、最终验证数据与待自然人验收项 | 排查同类问题、复跑验证、了解限制时 |
+| [new-york-v4-theme-neutral.json](./new-york-v4-theme-neutral.json) | 官方 `theme-neutral` 原始快照（`cssVars.light` / `cssVars.dark`），作为 `src/style.css` 的基线 | 写主题变量 / 核对 token 时 |
 
 ## 推荐阅读顺序
 
-1. 先读根目录 `AGENTS.md`，了解定位、目录规划与底线。
-2. 读 `00-计划与清单.md`，知道要搬哪 34 套、分几个阶段。
-3. 动手前读 `01-数据源与适配说明.md`，按里面验证过的接口和路径重写规则做。
-4. 后续实际踩到的坑（类型检查、Reka / new-york-v4 API、Sidebar 全屏、Chrome headless 等）追加到新的 `02-踩坑与验证笔记.md`。
+1. 先读根目录 `README.md` 与 `AGENTS.md`，了解定位、当前状态、技术栈与验收清单。
+2. 读 `00-计划与清单.md`，知道搬了哪 34 套、分几个阶段、最终验收结果。
+3. 动手前读 `01-数据源与适配说明.md`，按里面实测过的接口、路径规则与适配清单来做。
+4. 遇到构建 / 类型 / 拖拽 / 分页 / 预览悬浮条 / Chrome headless 的问题，直接查 `02-踩坑与验证笔记.md`。
 
 ## 维护约定
 
