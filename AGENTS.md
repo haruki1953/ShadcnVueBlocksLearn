@@ -1,0 +1,195 @@
+# AGENTS.md
+
+> 全局 `AGENTS.md`（`~/.config/opencode/AGENTS.md`）已经覆盖：双机分工、工具链与代理、Syncthing 规则、git 权限、资源约束、语言要求。
+> **本文件只写这个项目专属的内容**：定位、技术栈与依赖策略、目录规划、数据源、适配规则、验收标准。
+
+## 1. 项目定位
+
+- **shadcn-vue 整页 Block 陈列馆**：把 shadcn-vue 官网 `/blocks` 里的 **34 套 `new-york-v4` 整页 block** 原样搬进本项目运行，每套一个独立路由，首页是按类别分组的入口墙。
+- 与 `E:\Project\TempProject\LearnProject261212\ShadcnVueNovaComponentAppearanceLearn`（Nova 68 组件图鉴 + `/official` 84 张官方卡片）是**并列的独立项目**：不互相依赖、不共享 `node_modules`、不互相 import。那个项目是 `reka-nova` 皮肤，本项目保持 **`new-york-v4` 官网原味**。
+- 以后可能换成 Nova 皮肤，**到时另说**；当前不要提前改。
+- 目的：学习**整页布局怎么用 shadcn-vue 组件拼出来**（仪表盘、数据表、登录 / 注册 / OTP 表单页、17 种侧栏布局），可看可交互，不是产品模板，没有后端 / 登录 / 真实业务逻辑。
+- 范围：只搬这 34 套整页 block；不搬 23 个图表卡片、393 个 demo、8 套皮肤、整站克隆（需要时再单独讨论）。
+- 取舍：**原味与可运行 > 工程复杂度**。尽量保留官网原结构、原类名、原文案；必要适配逐条记录在 `docs/01-数据源与适配说明.md`。
+- 底线：`pnpm build` 必须通过；34 套路由刷新不能 404 / 白屏；1600px 与 390px 宽度下不能出现页面级横向滚动；全站构建后无控制台报错。
+
+## 2. 技术栈与依赖策略
+
+目标版本与 `ShadcnVueNovaComponentAppearanceLearn` 对齐，最大化复用本机 pnpm store：
+
+| 层 | 选型 | 版本 | 备注 |
+| --- | --- | --- | --- |
+| 框架 | Vue 3 + TypeScript | 3.5.47 / ~6.0.3 | 全部 `<script setup lang="ts">` |
+| 路由 | vue-router | 4.6.5 | history 模式，页面懒加载 |
+| 构建 | Vite + `@vitejs/plugin-vue` | 8.4.3 / 6.1.1 | 别名 `@ -> src` |
+| 样式 | Tailwind CSS v4 + `@tailwindcss/vite` | 4.3.5 | CSS-first，无 `tailwind.config.js` |
+| 组件 | shadcn-vue **`new-york-v4`** | 27 个组件 | 源码在 `src/components/ui/`；从官方 `new-york-v4` registry JSON 拉取 |
+| 交互原语 | reka-ui | 2.12.0 | 组件本体依赖 |
+| 样式合并 | `cn` | 0.5.2 | 生成物统一 `import { cn } from 'cn'` |
+| 变体 | class-variance-authority | 0.7.1 | 组件变体 |
+| 图标 | `@lucide/vue` | 1.91.0 | 33 套 block 使用；已核对 61 个图标名在 1.91.0 中存在 |
+| 工具库 | `@vueuse/core` | 15.1.0 | `useDark` 等 |
+| 验证码 | vue-input-otp | 0.4.0 | `input-otp` 组件必需 |
+| 动画 | tw-animate-css | 1.4.0 | Tailwind v4 动画工具类 |
+| 字体 | Geist Variable（自托管） | 约 29 KB | 从 `..\ShadcnVueNovaComponentAppearanceLearn\public\fonts\geist-latin-wght-normal.woff2` 复制；中文回退 `PingFang SC / Microsoft YaHei` |
+
+> **注意**：shadcn-vue CLI 2.9.0 的 `init` / `add` 只支持 `reka-*` 预设，生成不了 `new-york-v4`。本项目的组件和主题变量从官方 `new-york-v4` registry JSON 获取，做法见 `docs/01-数据源与适配说明.md`。
+
+### 额外依赖（只与 `dashboard-01` 有关）
+
+33 套 block 只需要上面的基础依赖；只有 `dashboard-01` 需要额外处理：
+
+| 包 | 用途 | 处理建议 |
+| --- | --- | --- |
+| `@tanstack/vue-table` | `DataTable.vue` / `features.ts` | 体积很小（约 66 KB unpacked），**可以装** |
+| `zod` | `DataTable.vue` 的 schema | 约 6 MB unpacked；需要保持原码就装，不要为省它重写数据表 |
+| `dnd-kit-vue` + `@dnd-kit/abstract` | 表格行拖拽排序 | 体积不大，**先尝试装**；若 API 不兼容再退回静态表并在 docs/01 记录差异 |
+| `@tabler/icons-vue` | `dashboard-01` 约 30 个图标 | 约 12 MB unpacked；**优先映射为 `@lucide/vue`**（与另外 33 套一致）；想完全原样再请示自然人 |
+| `@unovis/vue` / `@unovis/ts` | `ChartAreaInteractive.vue` 面积图 | **默认不装**（依赖链含 three、leaflet、maplibre-gl 等，i3 吃不消）。用轻量 SVG 兼容层实现 `VisXYContainer / VisArea / VisLine / VisAxis`，可参考 `..\ShadcnVueNovaComponentAppearanceLearn\src\components\official\charts.ts`；确实要完整 Unovis 交互先请示 |
+| `recharts` | 只在 `ChartAreaInteractive.vue` 的注释里出现 | **不要装** |
+
+明确不装：`@unovis/*`（默认）、`@hugeicons/*`、Pinia、Element Plus / Naive UI、shiki（暂不做源码面板）、SSR / Nuxt、unplugin 自动导入；不写单元测试。
+
+## 3. 命令
+
+| 命令 | 用途 |
+| --- | --- |
+| `pnpm dev` | 本地开发预览（自然人用） |
+| `pnpm build` | **唯一验收标准**：`vue-tsc -b && vite build` |
+| `pnpm typecheck` | `vue-tsc -b`，与构建同一套项目引用检查 |
+| `pnpm preview` | 预览 `dist/`（默认 4173 端口） |
+
+构建注意：
+
+- **不要**把 `typecheck` 改成 `vue-tsc --noEmit`：solution-style `tsconfig.json` 会给出“假通过”，必须用 `vue-tsc -b`。
+- 主 chunk 超过 500 kB 的警告属预期，不要为了消警告做复杂拆包。
+- **预览进程由自然人手动开关**：不要常驻 `pnpm preview` / `pnpm dev`；智能体为冒烟临时起的服务，验证完就关掉。
+- i3 本机 Chrome 在 `C:/Program Files/Google/Chrome/Application/chrome.exe`，可用 `--headless=new --remote-debugging-port=...` + CDP 做截图 / 控制台 / 交互冒烟（不装 Playwright）。具体做法参考 `..\ShadcnVueNovaComponentAppearanceLearn\docs\04-踩坑与验证笔记.md` 第 4 节。
+
+## 4. 目录规划
+
+```
+ShadcnVueBlocksLearn/
+├── AGENTS.md
+├── README.md
+├── .gitignore
+├── docs/
+│   ├── README.md                       # 文档索引与阅读顺序
+│   ├── 00-计划与清单.md                 # 34 套 block 清单、分组、阶段、验收
+│   ├── 01-数据源与适配说明.md           # 数据源、主题、依赖、适配清单
+│   └── new-york-v4-theme-neutral.json  # 官方 theme-neutral 原始快照（基线）
+├── public/
+│   ├── placeholder.svg                 # 登录/注册/OTP 分栏页大图占位
+│   └── avatars/shadcn.jpg              # 侧栏/仪表盘头像
+├── src/
+│   ├── components/
+│   │   ├── ui/                         # 27 个 new-york-v4 组件（registry 落盘，尽量不改）
+│   │   └── blocks/                     # 入口页 / 预览页外壳组件（待建）
+│   ├── blocks/                         # 34 套官方 block 源码，保持 page.vue + components/ 结构
+│   │   ├── dashboard-01/
+│   │   │   ├── page.vue
+│   │   │   └── components/*.vue、features.ts
+│   │   ├── login-01/ ... login-05/
+│   │   ├── signup-01/ ... signup-05/
+│   │   ├── otp-01/ ... otp-05/
+│   │   ├── products-01/
+│   │   ├── sidebar-01/ ... sidebar-16/
+│   │   └── sidebar-demo/
+│   ├── pages/
+│   │   ├── BlocksIndexPage.vue         # `/` 入口墙（分组展示 34 套）
+│   │   └── BlockViewPage.vue           # `/blocks/:name` 整页预览
+│   ├── router/index.ts                 # `/`、`/blocks/:name`、catch-all -> `/`
+│   ├── data/blocks.ts                  # 34 套元数据：name/title/中文说明/分组/文件数
+│   ├── lib/utils.ts                    # export { cn } from 'cn'
+│   ├── App.vue                         # RouterView
+│   ├── main.ts                         # createApp(App).use(router)
+│   └── style.css                       # new-york-v4 theme-neutral + @theme inline + Geist 字体
+├── index.html
+└── vite.config.ts
+```
+
+### 路由与页面约定
+
+- `/`：入口墙，按 6 组展示全部 34 套：Dashboard 1、Products 1、Login 5、Signup 5、OTP 5、Sidebar 17（`sidebar-01`~`sidebar-16` + `sidebar-demo`）。
+- `/blocks/:name`：整页渲染对应 block 的 `page.vue`。34 套 block 本身自带 `min-h-svh` 全屏布局，**不要在外面套居中容器或卡片**；返回入口 / 主题切换做成固定角落悬浮按钮，或预览页顶部一条极窄返回条（不改变 block 自身布局）。
+- 未知 `name`：重定向 `/` 或显示 NotFound + 返回入口，不能白屏。
+- 路由懒加载：用 `import.meta.glob('../blocks/*/page.vue')` 生成 name → loader 映射，避免把 34 套全部打进首屏。
+- 主题：`useDark({ storageKey: 'shadcn-blocks-theme', initialValue: 'light' })`，入口页与预览页共用。
+
+### 数据流
+
+- 34 套源码来自本地快照 `E:\Project\TempProject\LearnProject261212\shadcn-gallery\src\data\items\block\<name>.json`（只读参考，**不要修改 shadcn-gallery**）。
+- 快照里的 `files[].content` 已经把 import 重写成本项目可直接用的形式：`@/components/ui/...` + 相对路径 `./components/...`；`rawContent` 是未重写的官方原码，仅作对照。
+- 提取时保持 `page.vue` + `components/` 原目录结构（相对 import 不改），落到 `src/blocks/<name>/`。
+- 34 套清单与顺序在 `src/data/blocks.ts` 与 `docs/00-计划与清单.md` 同步维护。
+
+## 5. 数据源与适配规则（重点）
+
+- **组件源码**：`https://shadcn-vue.com/r/styles/new-york-v4/<name>.json`（已实测 200）。`files[].path` 形如 `registry/new-york-v4/ui/<name>/<File>.vue`，落盘到 `src/components/ui/<name>/<File>.vue`，`files[].content` 原样写入（保留 `data-slot`、`group/xxx`、类名）。
+- **需要的 27 个 UI 组件**（23 个 block 直接 import + 4 个传递依赖）：
+  `avatar`、`badge`、`breadcrumb`、`button`、`calendar`、`card`、`chart`、`checkbox`、`collapsible`、`dialog`、`dropdown-menu`、`field`、`input`、`input-otp`、`label`、`pagination`、`popover`、`select`、`separator`、`sidebar`、`switch`、`table`、`tabs` + `native-select`、`sheet`、`skeleton`、`tooltip`。
+- **主题变量**：`https://shadcn-vue.com/r/styles/new-york-v4/theme-neutral.json` 的 `cssVars.light` / `cssVars.dark`（neutral 是官网默认 base color；原始 JSON 已存到 `docs/new-york-v4-theme-neutral.json`）。写进 `src/style.css` 的 `:root` / `.dark`，再用 Tailwind v4 的 `@theme inline` 映射；结构可参考 `..\ShadcnVueNovaComponentAppearanceLearn\src\style.css` 与 `docs\02-Nova样式变量系统.md`，但 token 值换成本项目的 theme-neutral。
+- **公共资源**（缺了会裂图，必须放进 `public/`）：
+  - `/placeholder.svg`（`login-02/04`、`signup-02/04`、`otp-02/04` 用）
+  - `/avatars/shadcn.jpg`（`dashboard-01`、`sidebar-07/08/09/12/15/16` 用）
+  - 来源（已实测 200）：
+    - `https://raw.githubusercontent.com/unovue/shadcn-vue/dev/apps/v4/public/placeholder.svg`
+    - `https://raw.githubusercontent.com/unovue/shadcn-vue/dev/apps/v4/public/avatars/shadcn.jpg`
+- **自动导入缺失**：34 套中只有 `dashboard-01/components/ChartAreaInteractive.vue` 缺 `ref`、`computed`（官方靠自动导入）；搬入时显式补 `import { computed, ref } from "vue"`。其余文件若类型检查报未定义，按同样方式补，并记录。
+- **图标**：33 套用 `@lucide/vue`（61 个名称已核对存在于 1.91.0）；`dashboard-01` 用 `@tabler/icons-vue`，优先替换为 Lucide 等价图标并记录映射，保留 Tabler 前先请示。
+- **图表**：`dashboard-01` 的 `ChartAreaInteractive.vue` 默认改用轻量 SVG 兼容层，不装 Unovis；只实现官网原卡片用到的面积 + 折线 + X 轴即可。
+- **入口页 / 预览页外壳**的改动不要写进 `src/blocks/` 内部；block 内部只做 import / 自动导入 / 依赖替换。
+
+## 6. 代码约定
+
+- 全部 `<script setup lang="ts">`；只写语义色（`bg-background`、`text-muted-foreground`、`border-border` 等），不写具体色阶，否则深色模式必漏。
+- 不写 `<style scoped>`（Teleport 出去的浮层会失效）；确有必要写全局样式并注明原因。
+- `src/components/ui/` 是官方生成物：需要不同行为时在外层包一层；必须改时加 `// 本地改动：<原因>` 并记录到 `docs/01-数据源与适配说明.md`。
+- `src/blocks/` 保持官网原结构、原类名、原文案；每一处与官方的偏差都记录到 `docs/01` 的适配清单。
+- 图片只用 `public/` 本地资源；页面不发网络请求。
+- 不引入新的 npm 依赖，除非在第 2 节依赖策略内；装之前先看有没有可复用方案。
+- 事实以源码 / 实测为准；没验证过的接口不写进文档；改了行为同步改文档。
+
+## 7. 实施阶段（建议，完成后勾选）
+
+- [ ] 阶段 0：初始化工程（Vite + Vue + TS + Tailwind v4 + `@ -> src` + `src/style.css` 主题快照 + Geist 字体 + `public/` 资源 + `.gitignore`）。
+- [ ] 阶段 1：拉取 27 个 `new-york-v4` UI 组件并 `pnpm typecheck` 通过。
+- [ ] 阶段 2：搬 33 套轻量 block（login / signup / otp / products / sidebar 17 套）与入口页、路由；`pnpm build` 通过 + headless 冒烟。
+- [ ] 阶段 3：搬 `dashboard-01`（表格 + 拖拽 + 图表兼容层 + 图标替换），确认额外依赖可接受。
+- [ ] 阶段 4：34 套全量 QA、更新文档与验收清单、提交。
+
+每个阶段一个能跑通的提交节点，不攒大提交。
+
+## 8. Git 约定
+
+- 沿用全局规则：只做 `status / log / diff / add / commit / branch / tag`；**禁止** `reset --hard`、`checkout -- .`、`clean -fd`、`stash`、`rebase`、`merge`、`push`。
+- 提交作者固定 `opencode-ai <ai@local>`，`core.autocrlf = false`；提交信息中文 `type(scope): 描述`（type 取 `feat / fix / refactor / style / docs / chore`）。
+- 提交前必须 `pnpm build` 通过；`.gitignore` 忽略 `node_modules/`、`dist/` 等。
+
+## 9. 验收清单
+
+- [ ] `pnpm build` 通过（`vue-tsc -b` 无错误 + Vite 构建成功）。
+- [ ] 34 套 block 全部有路由 `/blocks/:name`，直接刷新不 404；入口页 `/` 列出 34 套且分组/计数正确（1 + 1 + 5 + 5 + 5 + 17 = 34）。
+- [ ] 34 套页面均正常渲染、无白屏；表单 / 侧栏 / 下拉 / 弹层 / 分页 / 日历 / OTP 等关键交互可用。
+- [ ] `dashboard-01` 图表 SVG 正常渲染；数据表筛选 / 分页可用（拖拽若降级需在 docs/01 记录）。
+- [ ] 1600px 与 390px 下无页面级横向溢出（至少抽查每类代表 block，重点检查 34 套）；浅色 / 深色切换正常并持久化。
+- [ ] Chrome headless 冒烟：0 `Runtime.exceptionThrown` / console error / warning（有第三方已知警告要记录）。
+- [ ] `/placeholder.svg`、`/avatars/shadcn.jpg` 存在且无裂图；Geist 字体生效。
+- [ ] `docs/00`、`docs/01` 与实际一致；适配清单逐条可查。
+- [ ] 自然人浏览器截图验收（智能体看不到界面，布局 / 颜色 / 动画问题主动要截图，不凭空猜）。
+
+## 10. 明确不做
+
+- 不做 SSR / Nuxt / 后端 / 登录 / 真实业务逻辑。
+- 不搬 23 个图表卡片、393 个 demo、8 套皮肤、整站克隆、旧版 deprecated 卡片；需要时再单独讨论。
+- 不提前改 Nova 皮肤；当前保持 `new-york-v4` 原味。
+- 暂不做源码查看面板（不引入 shiki）；不做在线代码编辑 / 沙箱 / 下载。
+- 不引入 Unovis、Hugeicons 等重型依赖；不为了「看起来完整」加更多 npm 依赖。
+- 不做单元测试；`pnpm build` + Chrome headless 冒烟即为验证手段。
+
+## 11. 后续可以加（按需，不提前做）
+
+- 入口墙卡片缩略图 / iframe 实时预览、搜索与分组筛选（可同步到 URL query）。
+- 每套 block 的「查看源码」面板（复用 `?raw` glob 或 shiki）。
+- 切换 Nova 皮肤（届时单独开任务）。
+- 搬 23 个图表卡片。
