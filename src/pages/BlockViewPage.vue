@@ -117,7 +117,7 @@ function retry() {
     <!-- 预览悬浮工具条：只放返回入口与主题切换两个小按钮，尽量不遮挡 block 内容 -->
     <div
       v-if="meta && loader"
-      class="bg-background/90 supports-[backdrop-filter]:bg-background/75 fixed right-4 bottom-4 z-50 flex items-center gap-0.5 rounded-full border border-border/80 p-1 shadow-lg backdrop-blur-md print:hidden"
+      class="bg-background/90 supports-[backdrop-filter]:bg-background/75 fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-0.5 rounded-full border border-border/80 p-1 shadow-lg backdrop-blur-md print:hidden"
       role="toolbar"
       aria-label="预览工具"
     >
