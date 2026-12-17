@@ -53,7 +53,10 @@ function retry() {
   <div class="bg-background text-foreground relative min-h-svh">
     <!-- 已匹配到 block 且 loader 存在：整页直接渲染 block 本体，不套任何容器 -->
     <template v-if="meta && loader">
-      <component :is="page" v-if="page" />
+      <!-- pb-16 为底部居中的悬浮工具条留出滚动余量，避免它挡住页面最底部的分页等控件 -->
+      <div v-if="page" class="pb-16">
+        <component :is="page" />
+      </div>
 
       <div v-else-if="loadError" class="flex min-h-svh flex-col items-center justify-center gap-4 px-6 text-center">
         <div class="bg-muted/60 flex size-12 items-center justify-center rounded-2xl border border-border/70">

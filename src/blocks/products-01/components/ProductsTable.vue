@@ -5,6 +5,7 @@ import {
   ListFilterIcon,
   PlusIcon,
 } from "@lucide/vue"
+import { computed, ref } from "vue"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -18,7 +19,6 @@ import {
 import {
   Pagination,
   PaginationContent,
-  PaginationEllipsis,
   PaginationItem,
   PaginationNext,
   PaginationPrevious,
@@ -50,6 +50,16 @@ const props = defineProps<{
     status: string
   }[]
 }>()
+
+// 本地适配：官方快照的 Pagination 没传 total，也没有按页切片数据，点页码不会生效。
+// 这里补成可用的前端分页（每页 10 条，共 20 条 → 2 页），其余筛选控件保持官网原样。
+const pageSize = 10
+const currentPage = ref(1)
+const totalPages = computed(() => Math.max(1, Math.ceil(props.products.length / pageSize)))
+const pagedProducts = computed(() => {
+  const start = (currentPage.value - 1) * pageSize
+  return props.products.slice(start, start + pageSize)
+})
 </script>
 
 <template>
@@ -165,7 +175,7 @@ const props = defineProps<{
           </TableRow>
         </TableHeader>
         <TableBody class="**:data-[slot=table-cell]:py-2.5">
-          <TableRow v-for="product in products" :key="product.id">
+          <TableRow v-for="product in pagedProducts" :key="product.id">
             <TableCell class="px-4">
               <Checkbox />
             </TableCell>
@@ -217,22 +227,22 @@ const props = defineProps<{
       </Table>
     </div>
     <div class="flex justify-end">
-      <Pagination :items-per-page="10">
+      <Pagination
+        v-model:page="currentPage"
+        :items-per-page="pageSize"
+        :total="products.length"
+      >
         <PaginationContent>
-          <PaginationPrevious href="#" />
-          <PaginationItem :value="1">
-            1
+          <PaginationPrevious />
+          <PaginationItem
+            v-for="page in totalPages"
+            :key="page"
+            :value="page"
+            :is-active="currentPage === page"
+          >
+            {{ page }}
           </PaginationItem>
-          <PaginationItem :value="2">
-            2
-          </PaginationItem>
-          <PaginationItem :value="3">
-            3
-          </PaginationItem>
-
-          <PaginationEllipsis />
-
-          <PaginationNext href="#" />
+          <PaginationNext />
         </PaginationContent>
       </Pagination>
     </div>

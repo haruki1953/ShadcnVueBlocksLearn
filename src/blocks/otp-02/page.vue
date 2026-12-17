@@ -12,7 +12,7 @@ import OTPForm from "./components/OTPForm.vue"
     <div class="relative hidden w-1/2 lg:block">
       <img
         alt="Authentication"
-        class="absolute inset-0 h-full w-full object-cover"
+        class="absolute inset-0 h-full w-full object-cover dark:brightness-[0.2] dark:grayscale"
         height="{1080}"
         src="/placeholder.svg"
         width="{1920}"
