@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | [00-计划与清单.md](./00-计划与清单.md) | 34 套 `new-york-v4` 整页 block 的分组清单（文件数、组件、依赖）、实施阶段勾选、验收标准与实施结果 | 开始动手前、核对清单与验收结果时 |
 | [01-数据源与适配说明.md](./01-数据源与适配说明.md) | 本地快照与 registry 数据源（已实测的接口）、new-york-v4 主题变量来源、27 个 UI 组件清单、实际依赖版本、逐条适配清单、已知限制、已知坑速查 | 拉组件 / 搬 block / 遇到适配问题时 |
-| [02-踩坑与验证笔记.md](./02-踩坑与验证笔记.md) | 2026-12-17 实施过程中的真实踩坑（registry import、快照路径、dnd-kit-vue、products 分页、悬浮条遮挡等）、Chrome headless 方法、最终验证数据与待自然人验收项 | 排查同类问题、复跑验证、了解限制时 |
+| [02-踩坑与验证笔记.md](./02-踩坑与验证笔记.md) | 2026-12-17 实施过程中的真实踩坑（registry import、快照路径、dnd-kit-vue、products 分页、悬浮条遮挡等）、Chrome headless 方法、最终验证数据与待自然人验收项；§8 记录后续增量改动（2026-12-30 返回按钮保留滚动进度） | 排查同类问题、复跑验证、了解限制时 |
 | [new-york-v4-theme-neutral.json](./new-york-v4-theme-neutral.json) | 官方 `theme-neutral` 原始快照（`cssVars.light` / `cssVars.dark`），作为 `src/style.css` 的基线 | 写主题变量 / 核对 token 时 |
 
 ## 相关目录

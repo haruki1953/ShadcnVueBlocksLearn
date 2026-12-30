@@ -2,7 +2,9 @@
 
 把 shadcn-vue 官网 `/blocks` 的 **34 套 `new-york-v4` 整页 block** 原样搬进一个独立的 Vue 3 项目里，每套一个独立路由，方便在浏览器里直接看、直接点、对照源码学习整页布局。
 
-> 当前状态（2026-12-17）：**阶段 0–4 已完成并获自然人确认效果良好**——34/34 套 block、入口墙、主题切换、依赖适配、headless 冒烟与文档均已落地；后续只做增量需求与笔记沉淀。
+> 仓库：<https://github.com/haruki1953/ShadcnVueBlocksLearn>
+
+> 当前状态（2026-12-30）：**阶段 0–4 已完成并获自然人确认效果良好**——34/34 套 block、入口墙、主题切换、依赖适配、headless 冒烟与文档均已落地；后续只做增量需求与笔记沉淀。2026-12-30 增量：修复预览页“返回入口墙”不保留入口墙滚动进度的问题（见 `docs/02` §8）。
 
 ## 与另一个项目的关系
 
@@ -28,6 +30,12 @@ pnpm typecheck      # vue-tsc -b
 pnpm preview        # 预览 dist/（默认 4173 端口；被占用时 Vite 会自动换端口）
 ```
 
+局域网内其他设备查看生产预览时，显式绑定并固定端口：
+
+```bash
+pnpm preview --host 0.0.0.0 --port 4180 --strictPort
+```
+
 > 依赖版本已全部精确锁定（Vue 3.5.47、Vite 8.4.3、Tailwind 4.3.5、vue-router 4.6.5、reka-ui 2.12.0、`@lucide/vue` 1.91.0 等）；新增依赖仅 `dashboard-01` 需要的 `@tanstack/vue-table 9.3.1`、`zod 4.6.7`、`dnd-kit-vue 0.0.2` + `@dnd-kit/abstract 0.1.21`。未安装 `@unovis/*`、`@tabler/icons-vue`、`recharts`。
 
 ## 实现概要
@@ -38,6 +46,7 @@ pnpm preview        # 预览 dist/（默认 4173 端口；被占用时 Vite 会�
 - **products-01**：官方快照的分页缺少 `total` 且未切片数据，已适配为每页 10 条 / 共 2 页的真实分页；其余 Tab / Select 只维护自身 UI 状态（官方展示页做法）。
 - **主题**：`theme-neutral` 的 `:root` / `.dark` token + `@theme inline` + 自托管 Geist 字体；`useDark({ storageKey: 'shadcn-blocks-theme', initialValue: 'light' })` 持久化；入口墙与预览页共用。
 - **资源**：`/placeholder.svg`、`/avatars/shadcn.jpg`、`/fonts/geist-latin-wght-normal.woff2` 全部本地托管，运行时不发外部网络请求。
+- **预览页返回**：悬浮条、加载失败、404 的“返回入口墙”统一调用 `backToIndex()`——上一条历史是 `/` 时 `router.back()` 复用 `savedPosition` 恢复入口墙滚动进度，否则 `router.push('/')` 回顶部。
 
 ## 验证结果（2026-12-17，Chrome headless + CDP）
 
