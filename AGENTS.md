@@ -207,7 +207,8 @@ ShadcnVueBlocksLearn/
 
 ## 8. Git 约定
 
-- 沿用全局规则：只做 `status / log / diff / add / commit / branch / tag`；**禁止** `reset --hard`、`checkout -- .`、`clean -fd`、`stash`、`rebase`、`merge`、`push`。
+- 沿用全局规则：只做 `status / log / diff / add / commit / branch / tag`；**禁止** `reset --hard`、`checkout -- .`、`clean -fd`、`stash`、`rebase`、`merge`。
+- **已授权** i3 把 `main` 普通推送到 GitHub 仓库 `https://github.com/haruki1953/ShadcnVueBlocksLearn`（`git push -u origin main`）；仍然**禁止** `push --force`。
 - 提交作者固定 `opencode-ai <ai@local>`，`core.autocrlf = false`；提交信息中文 `type(scope): 描述`（type 取 `feat / fix / refactor / style / docs / chore`）。
 - 提交前必须 `pnpm build` 通过；`.gitignore` 忽略 `node_modules/`、`dist/` 等。
 
