@@ -2,13 +2,14 @@
 import type { Component } from 'vue'
 import { computed, ref, shallowRef, watch } from 'vue'
 import { ArrowLeft, LoaderCircle, RotateCcw, SearchX } from '@lucide/vue'
-import { RouterLink, useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { Button } from '@/components/ui/button'
 import ThemeToggle from '@/components/blocks/ThemeToggle.vue'
 import { getBlock } from '@/data/blocks'
 import { blockPageLoaders } from '@/router/blockLoaders'
 
 const route = useRoute()
+const router = useRouter()
 const blockName = computed(() => String(route.params.name ?? ''))
 const meta = computed(() => getBlock(blockName.value))
 const loader = computed<(() => Promise<{ default: Component }>) | undefined>(() => blockPageLoaders[blockName.value])
@@ -47,6 +48,17 @@ watch(loader, loadPage, { immediate: true })
 function retry() {
   void loadPage(loader.value)
 }
+
+/**
+ * 返回入口墙：若上一条历史正是入口墙，则走 router.back() 以复用浏览器/Vue Router 的滚动位置恢复；
+ * 否则（直接刷新或首次打开详情页）退回入口墙顶部。
+ */
+function backToIndex() {
+  if (router.options.history.state.back === '/')
+    router.back()
+  else
+    router.push('/')
+}
 </script>
 
 <template>
@@ -75,11 +87,9 @@ function retry() {
             <RotateCcw class="size-3.5" />
             重新加载
           </Button>
-          <Button size="sm" as-child>
-            <RouterLink to="/">
-              <ArrowLeft class="size-3.5" />
-              返回入口墙
-            </RouterLink>
+          <Button size="sm" @click="backToIndex">
+            <ArrowLeft class="size-3.5" />
+            返回入口墙
           </Button>
         </div>
       </div>
@@ -107,11 +117,9 @@ function retry() {
         </p>
       </div>
       <div class="flex items-center gap-2">
-        <Button as-child>
-          <RouterLink to="/">
-            <ArrowLeft class="size-4" />
-            返回入口墙
-          </RouterLink>
+        <Button @click="backToIndex">
+          <ArrowLeft class="size-4" />
+          返回入口墙
         </Button>
         <ThemeToggle />
       </div>
@@ -124,10 +132,15 @@ function retry() {
       role="toolbar"
       aria-label="预览工具"
     >
-      <Button as-child variant="ghost" size="icon" class="size-8 rounded-full">
-        <RouterLink to="/" :title="`返回入口墙（当前：${meta.title} · ${meta.name}）`" aria-label="返回全部 Blocks 入口墙">
-          <ArrowLeft class="size-4" />
-        </RouterLink>
+      <Button
+        variant="ghost"
+        size="icon"
+        class="size-8 rounded-full"
+        :title="`返回入口墙（当前：${meta.title} · ${meta.name}）`"
+        aria-label="返回全部 Blocks 入口墙"
+        @click="backToIndex"
+      >
+        <ArrowLeft class="size-4" />
       </Button>
       <span class="bg-border mx-0.5 h-4 w-px" aria-hidden="true" />
       <ThemeToggle class="size-8 border-transparent bg-transparent shadow-none hover:bg-accent" />
